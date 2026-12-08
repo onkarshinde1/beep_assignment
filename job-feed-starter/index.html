@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fresher Job Feed</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-badge" aria-hidden="true">0–1y</span>
+        <div>
+          <h1>Fresher Job Feed</h1>
+          <p class="subtitle">Entry-level, internship &amp; 0–1 yr minimum roles</p>
+        </div>
+      </div>
+      <p id="total-badge" class="total-badge" aria-live="polite">Loading…</p>
+    </div>
+  </header>
+
+  <section class="controls-bar" aria-label="Filter jobs">
+    <div class="container controls-inner">
+      <div class="search-row">
+        <div class="search-wrap">
+          <svg class="search-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+            <path d="M17.5 17.5L13.875 13.875M15.8333 9.16667C15.8333 12.8486 12.8486 15.8333 9.16667 15.8333C5.48477 15.8333 2.5 12.8486 2.5 9.16667C2.5 5.48477 5.48477 2.5 9.16667 2.5C12.8486 2.5 15.8333 5.48477 15.8333 9.16667Z" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <label for="search-input" class="sr-only">Search jobs by role, company, or keyword</label>
+          <input
+            id="search-input"
+            type="search"
+            inputmode="search"
+            placeholder="Search role, company, experience…"
+            autocomplete="off"
+          >
+          <button id="clear-search" class="clear-btn" type="button" aria-label="Clear search" hidden>
+            &times;
+          </button>
+        </div>
+
+        <div class="select-wrap">
+          <label for="city-filter" class="sr-only">Filter by city</label>
+          <select id="city-filter" aria-label="Filter by city">
+            <option value="">All cities</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="city-chips" class="city-chips" role="group" aria-label="Quick city filter"></div>
+    </div>
+  </section>
+
+  <main class="container main-content">
+    <div class="results-meta">
+      <p id="results-count" class="results-count" aria-live="polite"></p>
+      <button id="reset-filters" class="reset-link" type="button" hidden>Reset filters</button>
+    </div>
+
+    <div id="status-box" class="status-box" role="status" hidden></div>
+    <ul id="job-list" class="job-list" aria-label="Fresher job listings"></ul>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <p>Source: <code>data/jobs.json</code> &middot; Sorted newest first</p>
+    </div>
+  </footer>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
