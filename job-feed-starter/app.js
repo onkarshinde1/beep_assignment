@@ -22,7 +22,24 @@ const els = {
   totalBadge: document.getElementById("total-badge"),
   statusBox: document.getElementById("status-box"),
   jobList: document.getElementById("job-list"),
+  jobModal: document.getElementById("job-modal"),
+  modalCompany: document.getElementById("modal-company"),
+  modalTitle: document.getElementById("modal-title"),
+  modalTags: document.getElementById("modal-tags"),
+  modalId: document.getElementById("modal-id"),
+  modalCity: document.getElementById("modal-city"),
+  modalExp: document.getElementById("modal-exp"),
+  modalDate: document.getElementById("modal-date"),
+  modalUrl: document.getElementById("modal-url"),
+  modalNote: document.getElementById("modal-note"),
+  modalCopy: document.getElementById("modal-copy"),
+  modalExternal: document.getElementById("modal-external"),
+  modalClose: document.getElementById("modal-close"),
+  modalDone: document.getElementById("modal-done"),
 };
+
+let lastFocusedTrigger = null;
+let activeJob = null;
 
 function normalizeCity(city) {
   const cleaned = String(city || "").trim();
@@ -253,17 +270,63 @@ function createJobCard(job) {
   jobId.className = "job-id";
   jobId.textContent = job.id;
 
-  const applyLink = document.createElement("a");
-  applyLink.className = "apply-btn";
-  applyLink.href = job.url;
-  applyLink.target = "_blank";
-  applyLink.rel = "noopener noreferrer";
-  applyLink.textContent = "View role";
+  const viewBtn = document.createElement("button");
+  viewBtn.type = "button";
+  viewBtn.className = "apply-btn";
+  viewBtn.textContent = "View role";
+  viewBtn.addEventListener("click", (event) => openJobModal(job, event.currentTarget));
 
-  actions.append(jobId, applyLink);
+  actions.append(jobId, viewBtn);
 
   li.append(top, tags, actions);
   return li;
+}
+
+function openJobModal(job, triggerEl = null) {
+  activeJob = job;
+  lastFocusedTrigger = triggerEl;
+
+  const cleanUrl = stripTrackingParams(job.url);
+  const years = minYears(job.experience);
+  const eligibilityText =
+    years === 0
+      ? "Fresher-friendly: accepts freshers / interns (0 years minimum)."
+      : "Fresher-eligible: minimum experience requirement is 1 year or less.";
+
+  els.modalCompany.textContent = job.company;
+  els.modalTitle.textContent = job.title;
+  els.modalId.textContent = job.id;
+  els.modalCity.textContent = job.city;
+  els.modalExp.textContent = job.experience;
+  els.modalDate.textContent = formatPostedDate(job.posted_on);
+  els.modalUrl.textContent = cleanUrl;
+  els.modalNote.textContent = eligibilityText;
+  els.modalExternal.href = cleanUrl;
+  els.modalCopy.textContent = "Copy details";
+
+  els.modalTags.replaceChildren();
+  const cityTag = document.createElement("span");
+  cityTag.className = "tag tag-city";
+  cityTag.textContent = job.city;
+  const expTag = document.createElement("span");
+  expTag.className = "tag tag-exp";
+  expTag.textContent = job.experience;
+  els.modalTags.append(cityTag, expTag);
+
+  els.jobModal.hidden = false;
+  document.body.classList.add("modal-open");
+  els.modalClose.focus();
+}
+
+function closeJobModal() {
+  if (els.jobModal.hidden) return;
+  els.jobModal.hidden = true;
+  document.body.classList.remove("modal-open");
+  activeJob = null;
+  if (lastFocusedTrigger && typeof lastFocusedTrigger.focus === "function") {
+    lastFocusedTrigger.focus();
+  }
+  lastFocusedTrigger = null;
 }
 
 function showStatus(titleText, bodyText, showReset = false) {
@@ -330,13 +393,20 @@ async function init() {
   showStatus("Loading fresher feed…", "Fetching roles from data/jobs.json.");
 
   try {
-    const response = await fetch("/api/jobs");
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
+    let jobs;
+    try {
+      const apiResponse = await fetch("/api/jobs");
+      if (!apiResponse.ok) {
+        throw new Error(`HTTP ${apiResponse.status}`);
+      }
+      jobs = await apiResponse.json();
+    } catch {
+      const fileResponse = await fetch("./data/jobs.json");
+      if (!fileResponse.ok) {
+        throw new Error(`HTTP ${fileResponse.status}`);
+      }
+      jobs = buildFresherFeed(await fileResponse.json());
     }
-
-    const jobs = await response.json();
     state.allJobs = jobs;
 
     els.totalBadge.textContent = `${state.allJobs.length} fresher jobs`;
@@ -349,11 +419,34 @@ async function init() {
     els.totalBadge.textContent = "Error";
     els.resultsCount.textContent = "";
     showStatus(
-      "Could not load jobs from the API",
-      `Check that the / api / jobs endpoint is working. (${ err.message })`
+      "Could not load jobs",
+      `Serve this folder over HTTP or ensure /api/jobs is available. (${err.message})`
     );
   }
 }
+
+els.modalClose.addEventListener("click", closeJobModal);
+els.modalDone.addEventListener("click", closeJobModal);
+els.jobModal.addEventListener("click", (event) => {
+  if (event.target === els.jobModal) {
+    closeJobModal();
+  }
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && !els.jobModal.hidden) {
+    closeJobModal();
+  }
+});
+els.modalCopy.addEventListener("click", async () => {
+  if (!activeJob) return;
+  const summary = `${activeJob.title} at ${activeJob.company} (${activeJob.city}, ${activeJob.experience}) - Posted ${activeJob.posted_on} [${activeJob.id}]`;
+  try {
+    await navigator.clipboard.writeText(summary);
+    els.modalCopy.textContent = "Copied!";
+  } catch {
+    els.modalCopy.textContent = "Copy unavailable";
+  }
+});
 
 els.searchInput.addEventListener("input", (event) => {
   state.query = event.target.value;

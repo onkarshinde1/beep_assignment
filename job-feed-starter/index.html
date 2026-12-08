@@ -68,6 +68,51 @@
     </div>
   </footer>
 
+  <div id="job-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-card" role="document">
+      <div class="modal-header">
+        <div>
+          <p id="modal-company" class="job-company"></p>
+          <h2 id="modal-title" class="modal-title"></h2>
+        </div>
+        <button id="modal-close" class="modal-close" type="button" aria-label="Close job details">&times;</button>
+      </div>
+
+      <div id="modal-tags" class="job-tags"></div>
+
+      <dl class="modal-details">
+        <div class="detail-row">
+          <dt>Job ID</dt>
+          <dd id="modal-id" class="mono"></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Location</dt>
+          <dd id="modal-city"></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Experience</dt>
+          <dd id="modal-exp"></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Posted on</dt>
+          <dd id="modal-date"></dd>
+        </div>
+        <div class="detail-row">
+          <dt>Listing URL</dt>
+          <dd id="modal-url" class="detail-url"></dd>
+        </div>
+      </dl>
+
+      <p id="modal-note" class="modal-note"></p>
+
+      <div class="modal-actions">
+        <button id="modal-copy" class="btn-secondary" type="button">Copy details</button>
+        <a id="modal-external" class="btn-secondary" href="#" target="_blank" rel="noopener noreferrer">Open external link</a>
+        <button id="modal-done" class="apply-btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
   <script src="./app.js" defer></script>
 </body>
 </html>
