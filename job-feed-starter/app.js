@@ -330,12 +330,14 @@ async function init() {
   showStatus("Loading fresher feed…", "Fetching roles from data/jobs.json.");
 
   try {
-    const response = await fetch("./data/jobs.json");
+    const response = await fetch("/api/jobs");
+
     if (!response.ok) {
       throw new Error(`HTTP ${response.status}`);
     }
-    const rawJobs = await response.json();
-    state.allJobs = buildFresherFeed(rawJobs);
+
+    const jobs = await response.json();
+    state.allJobs = jobs;
 
     els.totalBadge.textContent = `${state.allJobs.length} fresher jobs`;
     renderCityControls();
@@ -347,8 +349,8 @@ async function init() {
     els.totalBadge.textContent = "Error";
     els.resultsCount.textContent = "";
     showStatus(
-      "Could not load data/jobs.json",
-      `Serve this folder over HTTP (for example: python -m http.server) so the browser can fetch ./data/jobs.json. (${err.message})`
+      "Could not load jobs from the API",
+      `Check that the / api / jobs endpoint is working. (${ err.message })`
     );
   }
 }

@@ -38,7 +38,7 @@ def make_handler(jobs_provider):
 
         def do_GET(self):
             parsed = urlsplit(self.path)
-            if parsed.path != "/jobs":
+            if parsed.path not in {"/jobs", "/api/jobs"}:
                 self._send_json(404, {"error": "Not found"})
                 return
 
