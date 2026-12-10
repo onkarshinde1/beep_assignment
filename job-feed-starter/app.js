@@ -2,7 +2,7 @@ const CITY_ALIASES = {
   bangalore: "Bengaluru",
   gurgaon: "Gurugram",
   delhi: "New Delhi",
-  "navi mumbai": "Mumbai",
+  navi_mumbai: "Mumbai",
 };
 
 const state = {
