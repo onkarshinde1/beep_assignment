@@ -9,6 +9,8 @@ const state = {
   allJobs: [],
   cities: [],
   selectedCity: "",
+  selectedExp: "",
+  sortOrder: "newest",
   query: "",
 };
 
@@ -16,6 +18,8 @@ const els = {
   searchInput: document.getElementById("search-input"),
   clearSearch: document.getElementById("clear-search"),
   cityFilter: document.getElementById("city-filter"),
+  expFilter: document.getElementById("exp-filter"),
+  sortOrder: document.getElementById("sort-order"),
   cityChips: document.getElementById("city-chips"),
   resultsCount: document.getElementById("results-count"),
   resetFilters: document.getElementById("reset-filters"),
@@ -180,9 +184,13 @@ function setCityFilter(city) {
 
 function resetAllFilters() {
   state.selectedCity = "";
+  state.selectedExp = "";
+  state.sortOrder = "newest";
   state.query = "";
   els.searchInput.value = "";
   els.cityFilter.value = "";
+  els.expFilter.value = "";
+  els.sortOrder.value = "newest";
   els.clearSearch.hidden = true;
   syncCityChipStates();
   syncUrlParams();
@@ -194,6 +202,12 @@ function syncUrlParams() {
     const url = new URL(window.location.href);
     if (state.selectedCity) url.searchParams.set("city", state.selectedCity);
     else url.searchParams.delete("city");
+
+    if (state.selectedExp) url.searchParams.set("exp", state.selectedExp);
+    else url.searchParams.delete("exp");
+
+    if (state.sortOrder !== "newest") url.searchParams.set("sort", state.sortOrder);
+    else url.searchParams.delete("sort");
 
     if (state.query.trim()) url.searchParams.set("q", state.query.trim());
     else url.searchParams.delete("q");
@@ -208,12 +222,22 @@ function restoreUrlParams() {
   try {
     const params = new URLSearchParams(window.location.search);
     const cityParam = params.get("city");
+    const expParam = params.get("exp");
+    const sortParam = params.get("sort");
     const queryParam = params.get("q");
     if (cityParam) {
       const normalized = normalizeCity(cityParam);
       if (state.cities.includes(normalized)) {
         state.selectedCity = normalized;
       }
+    }
+    if (expParam === "0" || expParam === "1") {
+      state.selectedExp = expParam;
+      els.expFilter.value = expParam;
+    }
+    if (sortParam === "oldest" || sortParam === "newest") {
+      state.sortOrder = sortParam;
+      els.sortOrder.value = sortParam;
     }
     if (queryParam) {
       state.query = queryParam;
@@ -261,7 +285,12 @@ function createJobCard(job) {
   expTag.className = "tag tag-exp";
   expTag.textContent = job.experience;
 
-  tags.append(cityTag, expTag);
+  const minYr = minYears(job.experience);
+  const levelTag = document.createElement("span");
+  levelTag.className = "tag tag-level";
+  levelTag.textContent = minYr === 0 ? "0 yr min" : "1 yr min";
+
+  tags.append(cityTag, expTag, levelTag);
 
   const actions = document.createElement("div");
   actions.className = "job-actions";
@@ -350,20 +379,34 @@ function showStatus(titleText, bodyText, showReset = false) {
 
 function renderJobs() {
   const q = state.query.trim().toLowerCase();
-  const filtered = state.allJobs.filter((job) => {
-    if (state.selectedCity && job.city !== state.selectedCity) {
-      return false;
-    }
-    if (!q) return true;
-    return (
-      job.title.toLowerCase().includes(q) ||
-      job.company.toLowerCase().includes(q) ||
-      job.city.toLowerCase().includes(q) ||
-      job.experience.toLowerCase().includes(q)
-    );
-  });
+  const filtered = state.allJobs
+    .filter((job) => {
+      if (state.selectedCity && job.city !== state.selectedCity) {
+        return false;
+      }
+      if (state.selectedExp) {
+        const y = minYears(job.experience);
+        if (String(y) !== state.selectedExp) {
+          return false;
+        }
+      }
+      if (!q) return true;
+      return (
+        job.title.toLowerCase().includes(q) ||
+        job.company.toLowerCase().includes(q) ||
+        job.city.toLowerCase().includes(q) ||
+        job.experience.toLowerCase().includes(q)
+      );
+    })
+    .sort((a, b) => {
+      const dateCmp = String(a.posted_on).localeCompare(String(b.posted_on));
+      if (dateCmp !== 0) {
+        return state.sortOrder === "oldest" ? dateCmp : -dateCmp;
+      }
+      return String(a.id).localeCompare(String(b.id));
+    });
 
-  const hasFilters = Boolean(state.selectedCity || q);
+  const hasFilters = Boolean(state.selectedCity || state.selectedExp || state.sortOrder !== "newest" || q);
   els.resetFilters.hidden = !hasFilters;
   els.resultsCount.textContent =
     filtered.length === state.allJobs.length
@@ -466,6 +509,18 @@ els.clearSearch.addEventListener("click", () => {
 
 els.cityFilter.addEventListener("change", (event) => {
   setCityFilter(event.target.value);
+});
+
+els.expFilter.addEventListener("change", (event) => {
+  state.selectedExp = event.target.value;
+  syncUrlParams();
+  renderJobs();
+});
+
+els.sortOrder.addEventListener("change", (event) => {
+  state.sortOrder = event.target.value;
+  syncUrlParams();
+  renderJobs();
 });
 
 els.resetFilters.addEventListener("click", resetAllFilters);

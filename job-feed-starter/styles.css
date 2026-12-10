@@ -173,7 +173,9 @@ h1 {
 }
 
 #search-input,
-#city-filter {
+#city-filter,
+#exp-filter,
+#sort-order {
   width: 100%;
   min-height: 44px;
   border: 1px solid var(--border);
@@ -193,13 +195,17 @@ h1 {
   -webkit-appearance: none;
 }
 
-#city-filter {
+#city-filter,
+#exp-filter,
+#sort-order {
   padding: 10px 14px;
   cursor: pointer;
 }
 
 #search-input:focus,
-#city-filter:focus {
+#city-filter:focus,
+#exp-filter:focus,
+#sort-order:focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
@@ -378,6 +384,11 @@ h1 {
 .tag-exp {
   background: var(--success-bg);
   color: var(--success-text);
+}
+
+.tag-level {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .job-actions {
@@ -643,8 +654,12 @@ body.modal-open {
   }
 
   .select-wrap {
-    width: 210px;
+    width: 190px;
     flex-shrink: 0;
+  }
+
+  .select-wrap-sm {
+    width: 168px;
   }
 
   .job-list {
